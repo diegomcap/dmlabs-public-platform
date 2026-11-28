@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import { labs } from '../data/labs';
+---
+<Base>
+  <div class="hero">
+    <div class="eyebrow">● SYSTEMS ONLINE &nbsp;/&nbsp; PUBLIC ENGINEERING NOTEBOOK</div>
+    <h1>Build. Break.<br /><em>Understand.</em> Repeat.</h1>
+    <p>Exploring the real-world mechanics of Kubernetes, infrastructure, security, and self-hosting. Practical experiments. Reproducible notes. Open knowledge.</p>
+    <div class="actions"><a class="btn btn-primary" href="#labs">Explore the labs ↗</a><a class="btn" href="https://docs.dmlabs.stream/">Read documentation →</a></div>
+  </div>
+  <div class="stats"><div><b>03</b> CONTROL PLANES</div><div><b>eBPF</b> NETWORK DATA PLANE</div><div><b>GITOPS</b> DECLARATIVE DELIVERY</div><div><b>SELF-HOSTED</b> INDEPENDENT</div></div>
+  <section id="labs">
+    <div class="section-lead">01 / PROJECT INDEX</div><h2 class="section-heading">Engineering laboratories</h2>
+    <p class="section-copy">Explore real systems and the design decisions behind them. Public pages focus on patterns and learning outcomes, not privileged infrastructure details.</p>
+    <div class="cards">
+      {labs.map((lab) => <a class="card" href={`/projects/${lab.slug}/`}>
+        <div class="card-top"><span>{lab.code}</span><span>{lab.status} ↗</span></div>
+        <div class="card-icon">{lab.icon}</div><h3>{lab.title}</h3><p>{lab.description}</p>
+        <div class="card-tags">{lab.tags.map((tag) => <span>{tag}</span>)}</div>
+      </a>)}
+    </div>
+  </section>
+  <section id="architecture">
+    <div class="section-lead">02 / THE SYSTEM</div><h2 class="section-heading">From hardware to outcomes</h2>
+    <div class="arch-panel"><div><h3>Built for experimentation.<br/>Operated with discipline.</h3><p>DMLabs treats infrastructure as a living engineering laboratory — with declarative change control, small blast radius, and practical observability.</p><a class="btn" href="https://docs.dmlabs.stream/architecture/cluster-overview/">View architecture →</a></div><div class="arch-steps"><div class="arch-step">01 &nbsp; Computing & infrastructure <span>FOUNDATION</span></div><div class="arch-step">02 &nbsp; Kubernetes + Calico eBPF <span>PLATFORM</span></div><div class="arch-step">03 &nbsp; Argo CD + automation <span>DELIVERY</span></div><div class="arch-step">04 &nbsp; Workloads + learning <span>OUTCOMES</span></div></div></div>
+  </section>
+</Base>

@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: dmlabs-public
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: REPLACE_GIT_REPO_URL
+    targetRevision: main
+    path: k8s/public
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: dmlabs-public
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+  # Manual sync during the first rollout; enable automated only after validation.

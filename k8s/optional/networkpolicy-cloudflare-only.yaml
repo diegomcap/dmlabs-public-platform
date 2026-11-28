@@ -1,0 +1,20 @@
+# OPTIONAL — apply only after verifying that cloudflared runs in namespace `cloudflare`.
+# DO NOT add to kustomization.yaml before verifying connectivity.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: public-sites-ingress-from-cloudflare
+  namespace: dmlabs-public
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: dmlabs-public
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: cloudflare
+      ports:
+        - protocol: TCP
+          port: 8080

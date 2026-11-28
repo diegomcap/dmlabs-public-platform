@@ -1,0 +1,4 @@
+/* DMLabs identity: keep Starlight accessible and familiar. */
+:root { --sl-color-accent-low: #103b3d; --sl-color-accent: #098f82; --sl-color-accent-high: #00352f; }
+:root[data-theme='dark'] { --sl-color-accent-low: #0c3a38; --sl-color-accent: #48e0c8; --sl-color-accent-high: #c9fff4; }
+.site-title { font-weight: 800; letter-spacing: -.03em; }

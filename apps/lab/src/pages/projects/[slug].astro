@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import { labs } from '../../data/labs';
+export function getStaticPaths() { return labs.map((lab) => ({ params: { slug: lab.slug }, props: { lab } })); }
+const { lab } = Astro.props;
+---
+<Base title={`${lab.title} | DMLabs`} description={lab.description}>
+  <div class="page-content"><a class="breadcrumb" href="/">← ALL LABS</a><p class="mono">{lab.group} · {lab.code}</p><h1>{lab.title}</h1><p>{lab.description}</p><div class="card-tags">{lab.tags.map((tag) => <span>{tag}</span>)}</div><div class="callout"><strong>Engineering notes</strong><p>This page is a public overview. Implementation walkthroughs and architecture decisions live in the documentation portal.</p></div><a class="btn btn-primary" href={`https://docs.dmlabs.stream/${lab.docs}`}>Read the documentation ↗</a></div>
+</Base>
