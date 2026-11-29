@@ -3,26 +3,67 @@ import Base from '../layouts/Base.astro';
 import { labs } from '../data/labs';
 ---
 <Base>
-  <div class="hero">
-    <div class="eyebrow">● SYSTEMS ONLINE &nbsp;/&nbsp; PUBLIC ENGINEERING NOTEBOOK</div>
-    <h1>Build. Break.<br /><em>Understand.</em> Repeat.</h1>
-    <p>Exploring the real-world mechanics of Kubernetes, infrastructure, security, and self-hosting. Practical experiments. Reproducible notes. Open knowledge.</p>
-    <div class="actions"><a class="btn btn-primary" href="#labs">Explore the labs ↗</a><a class="btn" href="https://docs.dmlabs.stream/">Read documentation →</a></div>
-  </div>
-  <div class="stats"><div><b>03</b> CONTROL PLANES</div><div><b>eBPF</b> NETWORK DATA PLANE</div><div><b>GITOPS</b> DECLARATIVE DELIVERY</div><div><b>SELF-HOSTED</b> INDEPENDENT</div></div>
-  <section id="labs">
-    <div class="section-lead">01 / PROJECT INDEX</div><h2 class="section-heading">Engineering laboratories</h2>
-    <p class="section-copy">Explore real systems and the design decisions behind them. Public pages focus on patterns and learning outcomes, not privileged infrastructure details.</p>
-    <div class="cards">
-      {labs.map((lab) => <a class="card" href={`/projects/${lab.slug}/`}>
-        <div class="card-top"><span>{lab.code}</span><span>{lab.status} ↗</span></div>
-        <div class="card-icon">{lab.icon}</div><h3>{lab.title}</h3><p>{lab.description}</p>
-        <div class="card-tags">{lab.tags.map((tag) => <span>{tag}</span>)}</div>
-      </a>)}
+  <section class="hero shell" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="section-square"></span> WELCOME TO THE FIELDWORK</div>
+      <h1 id="hero-title">Curiosity<br />meets <span class="outlined-word">command</span><span class="orange-period">.</span></h1>
+      <p>A hands-on space for infrastructure thinking. Explore real engineering ideas, experiment with safe command-line simulations, and see how systems fit together.</p>
+      <div class="hero-actions"><a class="button button-dark" href="#playgrounds">ENTER THE PLAYGROUND <span>↗</span></a><a class="text-link" href="https://docs.dmlabs.stream/">Browse the docs <span>→</span></a></div>
+      <div class="hero-meta"><span><b>02</b> INTERACTIVE PLAYGROUNDS</span><span><b>06</b> ENGINEERING PROJECTS</span></div>
+    </div>
+    <div class="hero-visual" aria-label="Decorative simulation of a terminal interface">
+      <div class="visual-stamp">LEARN BY<br/>DOING <span>↗</span></div>
+      <div class="visual-grid">
+        <span class="visual-caption">FIG. 01 — THE EXPERIMENTAL MINDSET</span>
+        <div class="hero-console">
+          <div class="console-chrome"><span class="chrome-dots"><i></i><i></i><i></i></span><span>dmlabs / field-notes</span><span>● CONNECTED</span></div>
+          <div class="console-lines">
+            <p><em>$</em> explore --domain infrastructure</p>
+            <p class="cmd-muted">Initializing learning environment...</p>
+            <p><span class="prompt-accent">✓</span> Linux fundamentals <span class="line-tail">READY</span></p>
+            <p><span class="prompt-accent">✓</span> Terraform workflows <span class="line-tail">READY</span></p>
+            <p><span class="prompt-accent">✓</span> Kubernetes & GitOps <span class="line-tail">DOCUMENTED</span></p>
+            <p class="cmd-muted">No production systems attached.</p>
+            <p><em>$</em> <span class="cursor"></span></p>
+          </div>
+        </div>
+        <div class="visual-index"><span>DMLABS / V2.0</span><span>SCROLL TO EXPLORE ↓</span></div>
+      </div>
     </div>
   </section>
-  <section id="architecture">
-    <div class="section-lead">02 / THE SYSTEM</div><h2 class="section-heading">From hardware to outcomes</h2>
-    <div class="arch-panel"><div><h3>Built for experimentation.<br/>Operated with discipline.</h3><p>DMLabs treats infrastructure as a living engineering laboratory — with declarative change control, small blast radius, and practical observability.</p><a class="btn" href="https://docs.dmlabs.stream/architecture/cluster-overview/">View architecture →</a></div><div class="arch-steps"><div class="arch-step">01 &nbsp; Computing & infrastructure <span>FOUNDATION</span></div><div class="arch-step">02 &nbsp; Kubernetes + Calico eBPF <span>PLATFORM</span></div><div class="arch-step">03 &nbsp; Argo CD + automation <span>DELIVERY</span></div><div class="arch-step">04 &nbsp; Workloads + learning <span>OUTCOMES</span></div></div></div>
+  <section class="ticker" aria-label="Specialties"><div class="ticker-inner"><span>LINUX</span><b>✳</b><span>TERRAFORM</span><b>✳</b><span>KUBERNETES</span><b>✳</b><span>GITOPS</span><b>✳</b><span>SECURITY</span><b>✳</b><span>SELF-HOSTING</span><b>✳</b><span>OBSERVABILITY</span></div></section>
+  <section class="play-section shell" id="playgrounds">
+    <div class="section-heading-row"><div><div class="eyebrow"><span class="section-square"></span> 01 / THE PLAYGROUND</div><h2>Don't just read.<br /><em>Try it.</em></h2></div><p>Two interactive command-line environments. Practice at your own pace, reset anytime, and learn without touching real infrastructure.</p></div>
+    <div class="play-grid">
+      <a class="play-card linux-card" href="/playground/linux/">
+        <div class="play-top"><span>PLAYGROUND / 001</span><span class="play-pill">BROWSER SIMULATION</span></div>
+        <div class="play-icon linux-symbol">$_</div>
+        <h3>Linux<br />Terminal</h3>
+        <p>Navigate a virtual file system, explore commands, and build confidence at the command line.</p>
+        <div class="mini-terminal"><span class="mini-prompt">guest@dmlabs:~$</span> ls -la<br /><span class="mini-result">drwxr-xr-x  projects/</span><br /><span class="mini-result">-rw-r--r--  README.md</span></div>
+        <div class="play-bottom"><span>START LINUX LAB</span><span class="play-arrow">↗</span></div>
+      </a>
+      <a class="play-card terraform-card" href="/playground/terraform/">
+        <div class="play-top"><span>PLAYGROUND / 002</span><span class="play-pill">BROWSER SIMULATION</span></div>
+        <div class="play-icon terraform-symbol">▰<span>▰</span></div>
+        <h3>Terraform<br />Terminal</h3>
+        <p>Walk through init, validate, plan and apply using a simulated infrastructure workflow.</p>
+        <div class="mini-terminal"><span class="mini-prompt">terraform@dmlabs:~$</span> terraform plan<br /><span class="mini-result">Plan: 1 to add, 0 to change, 0 to destroy.</span><br /><span class="mini-result"># simulated result</span></div>
+        <div class="play-bottom"><span>START TERRAFORM LAB</span><span class="play-arrow">↗</span></div>
+      </a>
+    </div>
+    <p class="simulation-note"><span aria-hidden="true">ⓘ</span> Practice safely: these terminals simulate responses in your browser. They do not execute shell commands, contact cloud providers, or access the DMLabs cluster.</p>
   </section>
+  <section class="work-section" id="experiments"><div class="shell">
+    <div class="section-heading-row project-heading"><div><div class="eyebrow"><span class="section-square"></span> 02 / ENGINEERING ARCHIVE</div><h2>Systems worth<br /><em>understanding.</em></h2></div><p>Design choices, real architecture patterns, and lessons from running a self-hosted engineering environment.</p></div>
+    <div class="work-grid">
+      {labs.map((lab, idx) => <a class="work-card" href={`/projects/${lab.slug}/`}>
+        <div class="work-head"><span>{lab.code}</span><span>0{idx + 1} / 06</span></div>
+        <div class="work-symbol" aria-hidden="true">{lab.icon}</div>
+        <div class="work-category">{lab.group}</div><h3>{lab.title}</h3><p>{lab.description}</p>
+        <div class="work-foot"><span>{lab.tags.slice(0,2).join(' · ')}</span><span class="work-arrow">↗</span></div>
+      </a>)}
+    </div>
+  </div></section>
+  <section class="closer shell"><div><span class="eyebrow">03 / GO DEEPER</span><h2>Every system<br />has a <em>story.</em></h2></div><div><p>Explore detailed technical notes, diagrams, decisions, and repeatable engineering workflows.</p><a class="button button-dark" href="https://docs.dmlabs.stream/">EXPLORE DOCUMENTATION <span>↗</span></a></div></section>
 </Base>

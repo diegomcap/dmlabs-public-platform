@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import TerminalLab from '../../components/TerminalLab.astro';
+---
+<Base title="Terraform Terminal Playground | DMLabs" description="Learn Terraform workflow commands in a safe browser-based terminal simulation.">
+  <section class="lab-page shell">
+    <a class="back-link" href="/#playgrounds">← ALL PLAYGROUNDS</a>
+    <div class="lab-heading"><div><div class="eyebrow"><span class="section-square"></span> PLAYGROUND / 002 · TERRAFORM</div><h1>Terraform <em>Terminal.</em></h1><p>Practice the infrastructure-as-code lifecycle, from initialization to a simulated plan and apply.</p></div><span class="lab-badge">NO CLOUD CHARGES<br/>100% SIMULATED</span></div>
+    <TerminalLab mode="terraform" />
+    <div class="lab-footnotes"><div><strong>01 / FOLLOW A WORKFLOW</strong><p>Run <code>terraform init</code>, <code>terraform validate</code>, <code>terraform plan</code>, then <code>terraform apply</code>.</p></div><div><strong>02 / NO REAL DEPLOYMENT</strong><p>The example state exists only inside the current browser session. No providers, credentials or infrastructure are involved.</p></div><div><strong>03 / BUILD YOUR SKILLS</strong><p>Prefer the shell? <a href="/playground/linux/">Open Linux Terminal →</a></p></div></div>
+  </section>
+</Base>

@@ -1,0 +1,23 @@
+name: Validate LAB V2 Preview
+on:
+  pull_request:
+    paths:
+      - 'apps/lab/**'
+      - '.github/workflows/check-lab-v2.yml'
+permissions:
+  contents: read
+jobs:
+  build-lab:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/lab
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build Astro site
+        run: npm run build
