@@ -1,0 +1,59 @@
+# LOCAL, TRUSTED, SINGLE-WORKSTATION DEMONSTRATION ONLY.
+# This configuration gives the broker Docker Engine access; NEVER run it on a control-plane node.
+name: dmlabs-local-real-terminals
+
+services:
+  sandbox-image:
+    build: .
+    image: dmlabs-terminal-sandbox:local
+    profiles: [build-only]
+    command: ['/bin/true']
+  broker:
+    build: ./broker
+    restart: 'no'
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    pids_limit: 128
+    mem_limit: 256m
+    cpus: 0.50
+    environment:
+      BROKER_TOKEN: ${BROKER_TOKEN:?BROKER_TOKEN 48+ characters is required}
+      COMPOSE_PROJECT_NAME: dmlabs-local-real-terminals
+      SANDBOX_IMAGE: dmlabs-terminal-sandbox:local
+      SANDBOX_RUNTIME: ${SANDBOX_RUNTIME:-runsc}
+      BROKER_LOCAL_DEV: ${BROKER_LOCAL_DEV:-0}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [control]
+  gateway:
+    build: ./gateway
+    restart: 'no'
+    init: true
+    read_only: true
+    user: node
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    pids_limit: 96
+    mem_limit: 128m
+    cpus: 0.25
+    environment:
+      NODE_ENV: production
+      PORT: 8787
+      GATEWAY_MODE: local
+      GATEWAY_ORIGIN: http://127.0.0.1:8787
+      LOCAL_GATEWAY_PASSWORD: ${LOCAL_GATEWAY_PASSWORD:?LOCAL_GATEWAY_PASSWORD is required}
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET is required}
+      SESSION_PROVIDER: broker
+      BROKER_URL: http://broker:8788/
+      BROKER_TOKEN: ${BROKER_TOKEN:?BROKER_TOKEN is required}
+    depends_on: [broker]
+    ports:
+      - '127.0.0.1:8787:8787'
+    networks: [control]
+
+networks:
+  control:
+    internal: true
+
