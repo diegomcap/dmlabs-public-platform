@@ -3,5 +3,10 @@ set -eu
 if [ "${LAB_MODE:-linux}" = "terraform" ] && [ ! -f /workspace/main.tf ]; then
   cp /opt/examples/main.tf /workspace/main.tf
 fi
-# Only one client per container. Compose binds the service to host loopback.
-exec ttyd -W -O -m 1 -p 7681 -w /workspace /bin/bash --noprofile --norc
+if [ "${LAB_MODE:-linux}" = "terraform" ]; then
+  BASE=/term/terraform
+else
+  BASE=/term/linux
+fi
+# This web server is private to the Compose network. All browser traffic must cross gateway.
+exec ttyd -W -O -m 1 -b "$BASE" -p 7681 -w /workspace /bin/bash --noprofile --norc
