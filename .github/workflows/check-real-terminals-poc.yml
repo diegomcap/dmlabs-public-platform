@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Test gateway with local mock backends and broker policies
+      - name: Test gateway, broker, and Cloudflare Access fail-closed policies
         run: node --test *.test.mjs ../broker/*.test.mjs
   build:
     runs-on: ubuntu-latest
