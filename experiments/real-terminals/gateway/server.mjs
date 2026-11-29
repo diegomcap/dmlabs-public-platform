@@ -3,6 +3,7 @@ import http from 'node:http';
 import net from 'node:net';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { resolveSessionBroker } from './broker-client.mjs';
+import { cloudflareConfig, verifyAccessAssertion } from './cloudflare-access.mjs';
 
 const mode = process.env.GATEWAY_MODE || 'local';
 const origin = process.env.GATEWAY_ORIGIN || 'http://127.0.0.1:8787';
@@ -24,7 +25,7 @@ const backends = {
 };
 const active = new Set();
 const attempts = new Map();
-let jwtVerify, jwks;
+let jwtVerify, jwks, accessConfig;
 if (!['static','broker'].includes(sessionProvider)) throw Error('Invalid SESSION_PROVIDER');
 if (sessionProvider === 'broker' && (brokerToken.length < 48 || secret.length < 48 || !brokerUrl)) throw Error('Broker configuration incomplete');
 
@@ -34,12 +35,13 @@ if (mode === 'local') {
   if (parsedOrigin.protocol !== 'http:' || !['127.0.0.1', 'localhost'].includes(parsedOrigin.hostname)) throw Error('Local mode must be loopback only');
   if (localPassword.length < 24 || secret.length < 48) throw Error('Set strong LOCAL_GATEWAY_PASSWORD (24+) and SESSION_SECRET (48+)');
 } else {
-  if (parsedOrigin.protocol !== 'https:' || !/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/i.test(accessTeam) || !accessAud || !allowedEmails.size) {
-    throw Error('Cloudflare mode requires HTTPS, ACCESS_TEAM_DOMAIN, ACCESS_AUD and ALLOWED_EMAILS');
+  if (parsedOrigin.protocol !== 'https:' || sessionProvider !== 'broker' || process.env.PUBLIC_RUNTIME_APPROVED !== 'yes') {
+    throw Error('Cloudflare mode disabled: broker, HTTPS and explicit public runtime approval required');
   }
+  accessConfig = cloudflareConfig({teamDomain:accessTeam,audience:accessAud,allowedEmails});
   const jose = await import('jose');
   jwtVerify = jose.jwtVerify;
-  jwks = jose.createRemoteJWKSet(new URL(accessTeam + '/cdn-cgi/access/certs'));
+  jwks = jose.createRemoteJWKSet(new URL(accessConfig.teamDomain + '/cdn-cgi/access/certs'));
 }
 
 const secureEq = (a, b) => {
@@ -66,17 +68,13 @@ async function authorize(req) {
   if (mode === 'local') return readCookie(req);
   const assertion = req.headers['cf-access-jwt-assertion'];
   if (typeof assertion !== 'string') return null;
-  try {
-    const { payload } = await jwtVerify(assertion, jwks, { issuer: accessTeam, audience: accessAud, algorithms: ['RS256'] });
-    const email = typeof payload.email === 'string' ? payload.email.toLowerCase() : '';
-    return allowedEmails.has(email) ? { user: email, exp: Number(payload.exp) * 1000 } : null;
-  } catch { return null; }
+  return verifyAccessAssertion({assertion,verifyJwt:jwtVerify,keys:jwks,config:accessConfig});
 }
 async function selectBackend(user, targetMode) {
   if (sessionProvider === 'static') return { ...backends[targetMode], expiresAt: user.exp, key: targetMode };
   // Broker allocates a distinct sandbox based on a verified login cookie nonce, NOT request parameters.
   // Cloudflare identity is a reference-only mode: subject is bound to the signed assertion lifetime.
-  const loginId = user.user === 'local' ? user.nonce : `${user.user}\0${user.exp}`;
+  const loginId = user.user === 'local' ? user.nonce : user.loginId;
   if (typeof loginId !== 'string' || loginId.length < 16) throw Error('Invalid authenticated session');
   const worker = await resolveSessionBroker({url:brokerUrl,token:brokerToken,secret,loginId,mode:targetMode});
   return { ...worker, key:worker.id };
