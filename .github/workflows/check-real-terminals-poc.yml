@@ -18,13 +18,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Test gateway with local mock backends
-        run: node --test
+      - name: Test gateway with local mock backends and broker policies
+        run: node --test *.test.mjs ../broker/*.test.mjs
   build:
     runs-on: ubuntu-latest
     env:
       LOCAL_GATEWAY_PASSWORD: not-a-secret-used-only-in-github-ci
       SESSION_SECRET: not-a-secret-test-string-used-only-in-ci-1234567890-123456789
+      BROKER_TOKEN: local-ci-broker-token-only-not-for-production-12345678901234567890
+      BROKER_LOCAL_DEV: '1'
+      SANDBOX_RUNTIME: runc
     steps:
       - uses: actions/checkout@v4
       - name: Validate compose definition
@@ -33,3 +36,7 @@ jobs:
         run: docker build -t dmlabs-real-terminals:poc experiments/real-terminals
       - name: Build local auth gateway (no push)
         run: docker build -t dmlabs-real-terminal-gateway:poc experiments/real-terminals/gateway
+      - name: Validate isolated-session compose (not deployed)
+        run: docker compose -f experiments/real-terminals/compose.sessions.yaml config >/dev/null
+      - name: Build isolated session broker image (no push)
+        run: docker build -t dmlabs-terminal-broker:poc experiments/real-terminals/broker
