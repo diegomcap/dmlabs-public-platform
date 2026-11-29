@@ -20,6 +20,9 @@ jobs:
           node-version: '24'
       - name: Test gateway, broker, and Cloudflare Access fail-closed policies
         run: node --test *.test.mjs ../broker/*.test.mjs
+      - name: Validate dedicated worker shell scripts (syntax only)
+        working-directory: experiments/real-terminals
+        run: bash -n worker/audit-worker.sh worker/check-runtime.sh
   build:
     runs-on: ubuntu-latest
     env:
