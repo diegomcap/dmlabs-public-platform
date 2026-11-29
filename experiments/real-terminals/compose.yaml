@@ -1,0 +1,40 @@
+name: dmlabs-local-real-terminals
+
+x-sandbox: &sandbox
+  build: .
+  user: "10001:10001"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  pids_limit: 96
+  mem_limit: 384m
+  cpus: 0.50
+  init: true
+  restart: "no"
+  tmpfs:
+    - /workspace:rw,nosuid,nodev,size=128m,uid=10001,gid=10001,mode=0700
+    - /tmp:rw,nosuid,nodev,size=32m
+  networks: [sandbox]
+
+services:
+  linux:
+    <<: *sandbox
+    environment:
+      HOME: /workspace
+      LAB_MODE: linux
+    ports:
+      - "127.0.0.1:7681:7681"
+  terraform:
+    <<: *sandbox
+    environment:
+      HOME: /workspace
+      LAB_MODE: terraform
+      TF_IN_AUTOMATION: "1"
+      TF_INPUT: "0"
+    ports:
+      - "127.0.0.1:7682:7681"
+
+networks:
+  sandbox:
+    internal: true
