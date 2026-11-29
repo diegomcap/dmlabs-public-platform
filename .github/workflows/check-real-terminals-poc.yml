@@ -40,3 +40,34 @@ jobs:
         run: docker compose -f experiments/real-terminals/compose.sessions.yaml config >/dev/null
       - name: Build isolated session broker image (no push)
         run: docker build -t dmlabs-terminal-broker:poc experiments/real-terminals/broker
+
+  isolated-session-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+      LOCAL_GATEWAY_PASSWORD: dmlabs-ci-e2e-test-only-password-012345
+      SESSION_SECRET: dmlabs-ci-e2e-test-only-cookie-key-01234567890123456789
+      BROKER_TOKEN: dmlabs-ci-e2e-test-only-broker-token-01234567890123456789
+      SANDBOX_RUNTIME: runc
+      BROKER_LOCAL_DEV: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build isolated test images
+        run: docker compose -f experiments/real-terminals/compose.sessions.yaml build sandbox-image broker gateway
+      - name: Start loopback-only gateway and broker
+        run: docker compose -f experiments/real-terminals/compose.sessions.yaml up -d broker gateway
+      - name: Test authenticated HTTP, WebSocket and isolated sandbox allocation
+        run: node experiments/real-terminals/integration/smoke.mjs
+      - name: Tear down broker and ephemeral sessions
+        if: always()
+        run: |
+          docker compose -f experiments/real-terminals/compose.sessions.yaml down --remove-orphans || true
+          echo 'Remaining managed sandbox resources (should be empty):'
+          docker ps -a --filter label=dmlabs.terminal.managed=true
+          docker network ls --filter label=dmlabs.terminal.managed=true
+          test -z "$(docker ps -aq --filter label=dmlabs.terminal.managed=true)"
+          test -z "$(docker network ls -q --filter label=dmlabs.terminal.managed=true)"
