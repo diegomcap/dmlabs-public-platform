@@ -63,7 +63,7 @@ jobs:
       - name: Show service health and investigate startup if needed
         run: |
           docker compose -f experiments/real-terminals/compose.sessions.yaml ps
-          curl --fail --silent --show-error --retry 8 --retry-delay 2 http://127.0.0.1:8787/healthz || { docker compose -f experiments/real-terminals/compose.sessions.yaml logs --no-color --tail=100 gateway broker; exit 1; }
+          curl --fail --silent --show-error --retry 12 --retry-delay 2 --retry-all-errors --retry-connrefused http://127.0.0.1:8787/healthz || { docker compose -f experiments/real-terminals/compose.sessions.yaml ps -a; docker compose -f experiments/real-terminals/compose.sessions.yaml logs --no-color --tail=150 gateway broker; exit 1; }
       - name: Test authenticated HTTP, WebSocket and isolated sandbox allocation
         run: node experiments/real-terminals/integration/smoke.mjs
       - name: Tear down broker and ephemeral sessions
