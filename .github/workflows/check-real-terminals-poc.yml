@@ -1,0 +1,17 @@
+name: Validate local real terminal PoC
+on:
+  pull_request:
+    paths:
+      - 'experiments/real-terminals/**'
+      - '.github/workflows/check-real-terminals-poc.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate compose definition
+        run: docker compose -f experiments/real-terminals/compose.yaml config >/dev/null
+      - name: Build local terminal image (no push)
+        run: docker build -t dmlabs-real-terminals:poc experiments/real-terminals
