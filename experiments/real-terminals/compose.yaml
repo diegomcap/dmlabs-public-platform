@@ -53,8 +53,10 @@ services:
       TERRAFORM_HOST: terraform
     ports:
       - "127.0.0.1:8787:8787"
-    networks: [sandbox]
+    networks: [sandbox, ingress]
 
 networks:
   sandbox:
     internal: true
+  ingress:
+    driver: bridge
