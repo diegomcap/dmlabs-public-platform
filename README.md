@@ -4,8 +4,8 @@ Two **public-only static sites** designed for your DMLabs Kubernetes cluster.
 
 | Public hostname | Kubernetes Service | Technology |
 | --- | --- | --- |
-| `lab.dmlabs.stream` | `dmlabs-lab.dmlabs-public.svc.cluster.local:80` | Astro |
-| `docs.dmlabs.stream` | `dmlabs-docs.dmlabs-public.svc.cluster.local:80` | Astro + Starlight |
+| `lab.dmlabs.stream` | | Astro |
+| `docs.dmlabs.stream` | Astro + Starlight |
 
 ## Status: project prepared, NOT deployed
 
