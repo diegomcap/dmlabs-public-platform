@@ -1,45 +1,45 @@
 ---
-const { title = 'DMLabs | Engineering Playground', description = 'Kubernetes, GitOps, eBPF and self-hosted engineering labs.' } = Astro.props;
+import '../styles/site.css';
+const {
+  title = 'DMLabs — Interactive Engineering Playground',
+  description = 'Explore infrastructure experiments, hands-on simulations, Kubernetes, Linux and Terraform labs.'
+} = Astro.props;
+const pathname = Astro.url.pathname;
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f1e8" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#07121f" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <title>{title}</title>
   </head>
   <body>
-    <div class="glow glow-a"></div><div class="glow glow-b"></div>
-    <div class="site-wrap">
-      <header class="site-header">
-        <a class="brand" href="/"><span class="brand-mark">D<span>M</span></span><span>DMLabs <small>ENGINEERING PLATFORM</small></span></a>
-        <nav aria-label="Main navigation"><a href="/#labs">Labs</a><a href="/#architecture">Architecture</a><a href="https://docs.dmlabs.stream/">Documentation ↗</a></nav>
-      </header>
-      <main><slot /></main>
-      <footer><span>© {new Date().getFullYear()} DMLabs · Built for learning and sharing.</span><a href="https://docs.dmlabs.stream/">Explore the docs ↗</a></footer>
-    </div>
+    <div class="topline"><div class="shell topline-inner"><span><span class="live-dot"></span> ENGINEERING, IN PUBLIC</span><span>INDEPENDENT LAB / SELF-HOSTED</span></div></div>
+    <header class="main-header shell">
+      <a class="brand" href="/" aria-label="DMLabs home">
+        <span class="brand-shape" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span>DMLABS<span class="brand-period">.</span><small>FIELDWORK / 001</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="/#playgrounds" class={pathname.startsWith('/playground/') ? 'active' : ''}>Playgrounds</a>
+        <a href="/#experiments">Projects</a>
+        <a href="https://docs.dmlabs.stream/" target="_blank" rel="noopener noreferrer">Documentation <span aria-hidden="true">↗</span></a>
+      </nav>
+      <a class="header-link" href="/#playgrounds">EXPLORE <span aria-hidden="true">↗</span></a>
+    </header>
+    <main><slot /></main>
+    <footer class="footer">
+      <div class="shell footer-main">
+        <div><strong>DMLABS<span class="brand-period">.</span></strong><p>Breaking down complex systems into experiments you can learn from.</p></div>
+        <div class="footer-links"><a href="/#playgrounds">Playgrounds</a><a href="/#experiments">Engineering notes</a><a href="https://docs.dmlabs.stream/">Documentation ↗</a></div>
+      </div>
+      <div class="shell footer-bottom"><span>© {new Date().getFullYear()} DMLabs. Built to understand.</span><span>PUBLIC LABORATORY · SAFE BROWSER SIMULATIONS</span></div>
+    </footer>
   </body>
 </html>
-<style is:global>
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap');
-:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#07121f;color:#edf6f8;font-synthesis:none}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 70% 10%,#12364b 0,transparent 35%),#07121f}a{color:inherit;text-decoration:none}
-.glow{position:fixed;pointer-events:none;filter:blur(120px);opacity:.10;border-radius:50%;z-index:0}.glow-a{width:450px;height:350px;background:#20dbc5;top:5%;right:5%}.glow-b{width:340px;height:340px;background:#e9a65e;bottom:0;left:-12%}
-.site-wrap{position:relative;max-width:1200px;margin:auto;padding:0 28px}.site-header{min-height:91px;border-bottom:1px solid #1d3948;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.brand{display:flex;align-items:center;gap:14px;font-size:20px;font-weight:800;letter-spacing:-.04em}.brand small{display:block;color:#8aa6b3;letter-spacing:.16em;font:500 9px 'DM Mono',monospace;margin-top:4px}
-.brand-mark{height:42px;width:42px;border:1px solid #27d7bf;display:grid;place-items:center;border-radius:12px;color:#27d7bf;font:800 16px Inter}.brand-mark span{color:#e8ad71}
-nav{display:flex;gap:28px;font-size:13px;color:#acbfca}nav a:hover,footer a:hover{color:#2de0c8}
-.hero{padding:103px 0 76px;max-width:940px}.eyebrow,.mono{font:500 12px 'DM Mono',monospace;letter-spacing:.1em;color:#27d7bf}.hero h1{font-size:clamp(48px,7.7vw,96px);line-height:1.04;letter-spacing:-.075em;margin:22px 0 24px;font-weight:800}.hero h1 em{font-style:normal;color:#27d7bf}.hero p{font-size:19px;line-height:1.7;max-width:640px;color:#a5b9c5}
-.actions{display:flex;gap:14px;margin-top:35px;flex-wrap:wrap}.btn{padding:14px 19px;border:1px solid #2c5361;border-radius:9px;font-size:14px;font-weight:700}.btn-primary{background:#27d7bf;border-color:#27d7bf;color:#07121f}.btn:hover{transform:translateY(-1px)}
-.stats{display:flex;gap:35px;border-top:1px solid #254253;border-bottom:1px solid #254253;padding:22px 0;color:#b4c9d2;font:500 12px 'DM Mono',monospace;flex-wrap:wrap}.stats b{color:#f5b86d;margin-right:7px}
-section{padding:76px 0}.section-lead{color:#27d7bf;font:500 12px 'DM Mono',monospace;letter-spacing:.1em}.section-heading{font-size:clamp(29px,4vw,46px);letter-spacing:-.055em;margin:14px 0 12px}.section-copy{color:#9bb2c0;line-height:1.7;max-width:650px}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:36px}.card{display:flex;flex-direction:column;min-height:300px;border:1px solid #294454;border-radius:14px;padding:24px;background:linear-gradient(145deg,rgba(29,64,78,.55),rgba(12,29,44,.6));transition:border-color .2s,transform .2s}.card:hover{border-color:#28d6c2;transform:translateY(-3px)}.card-top{display:flex;justify-content:space-between;align-items:center;color:#8faab8;font:11px 'DM Mono',monospace}.card-icon{font-size:29px;color:#27d7bf;margin:25px 0 12px}.card h3{font-size:20px;letter-spacing:-.03em;margin:0 0 12px}.card p{font-size:13px;line-height:1.65;color:#adc1c8;margin:0 0 22px}.card-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}.card-tags span{font:10px 'DM Mono',monospace;padding:6px 8px;border:1px solid #35515d;border-radius:5px;color:#c6d8de}
-.arch-panel{display:grid;grid-template-columns:1fr 1.2fr;gap:40px;padding:36px;border:1px solid #284958;border-radius:16px;background:#0d2232}.arch-panel p{line-height:1.8;color:#a6bdc7}.arch-steps{display:flex;flex-direction:column;gap:9px}.arch-step{border:1px solid #315366;border-radius:8px;padding:16px 20px;font:500 13px 'DM Mono',monospace;color:#cfdee3}.arch-step span{float:right;color:#28d7bf}
-footer{border-top:1px solid #254253;display:flex;justify-content:space-between;gap:15px;padding:35px 0 45px;color:#8da8b6;font-size:12px}
-.page-content{padding:70px 0;max-width:790px}.page-content h1{font-size:clamp(38px,6vw,68px);letter-spacing:-.07em;margin:18px 0}.page-content p{line-height:1.85;color:#b0c7d0;font-size:17px}.breadcrumb{font:12px 'DM Mono',monospace;color:#29d9c5}.callout{border-left:3px solid #26d5bd;background:#103043;padding:20px 24px;margin:30px 0}
-@media(max-width:830px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.arch-panel{grid-template-columns:1fr}nav{gap:14px}}
-@media(max-width:570px){.site-wrap{padding:0 18px}.site-header{align-items:flex-start;flex-direction:column;padding:18px 0}nav{flex-wrap:wrap}.hero{padding:75px 0 46px}.cards{grid-template-columns:1fr}.arch-panel{padding:22px}.stats{gap:17px}footer{flex-direction:column}}
-</style>

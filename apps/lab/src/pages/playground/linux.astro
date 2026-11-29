@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import TerminalLab from '../../components/TerminalLab.astro';
+---
+<Base title="Linux Terminal Playground | DMLabs" description="Practice Linux commands in a safe browser-based interactive terminal simulation.">
+  <section class="lab-page shell">
+    <a class="back-link" href="/#playgrounds">← ALL PLAYGROUNDS</a>
+    <div class="lab-heading"><div><div class="eyebrow"><span class="section-square"></span> PLAYGROUND / 001 · LINUX</div><h1>Linux <em>Terminal.</em></h1><p>Navigate directories, inspect files, and discover everyday shell commands in an isolated browser simulation.</p></div><span class="lab-badge">NO SERVER ACCESS<br/>100% SIMULATED</span></div>
+    <TerminalLab mode="linux" />
+    <div class="lab-footnotes"><div><strong>01 / LEARN THE BASICS</strong><p>Try <code>pwd</code>, <code>ls</code>, <code>cd projects</code>, <code>cat README.md</code> and <code>whoami</code>.</p></div><div><strong>02 / SAFE BY DESIGN</strong><p>Commands are interpreted locally in your browser. No real files, processes, network connections or servers are touched.</p></div><div><strong>03 / KEEP EXPLORING</strong><p>Ready for infrastructure as code? <a href="/playground/terraform/">Try Terraform →</a></p></div></div>
+  </section>
+</Base>

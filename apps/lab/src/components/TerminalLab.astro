@@ -1,0 +1,15 @@
+---
+interface Props { mode: 'linux' | 'terraform' }
+const { mode } = Astro.props;
+const linux = mode === 'linux';
+const suggestions = linux ? ['help', 'pwd', 'ls -la', 'cd projects', 'cat README.md', 'whoami', 'uname -a', 'tree'] : ['help', 'terraform -version', 'terraform init', 'terraform validate', 'terraform plan', 'terraform apply', 'terraform state list', 'terraform destroy'];
+---
+<div class="sim-workspace" data-terminal data-mode={mode}>
+  <div class="sim-toolbar"><div class="sim-toolbar-left"><span class="window-dots"><i></i><i></i><i></i></span><strong>{linux ? 'linux-shell.sim' : 'terraform-cli.sim'}</strong></div><div class="sim-toolbar-right"><span class="sim-status-dot"></span> LOCAL DEMO <button type="button" class="sim-reset" data-reset title="Reset simulation">↻ Reset</button></div></div>
+  <div class="sim-body">
+    <div class="sim-sidebar"><div class="sim-sidebar-header">QUICK COMMANDS <span>↘</span></div><p>Click a command to run it, or type your own.</p><div class="sim-commands">{suggestions.map(command => <button class="sim-chip" type="button" data-command={command}><span>›</span> {command}</button>)}</div><div class="sim-sidebar-bottom"><span class="sim-sidebar-label">ENVIRONMENT</span><strong>{linux ? 'Linux Sandbox' : 'Terraform Sandbox'}</strong><span>Browser-only · No backend</span></div></div>
+    <div class="sim-console-wrap"><div class="sim-console-heading"><span>TERMINAL OUTPUT</span><span>↳ <span data-line-count>1</span> ENTRIES</span></div><div class="sim-output" data-output aria-label="Simulated terminal output" aria-live="polite" role="log" tabindex="0"></div><form class="sim-prompt" data-form autocomplete="off"><label for={`terminal-command-${mode}`} data-prompt>{linux ? 'guest@dmlabs:~$' : 'terraform@dmlabs:~$'}</label><input id={`terminal-command-${mode}`} name="command" data-input type="text" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="180" aria-label="Enter a simulated command" placeholder={linux ? 'Type a Linux command…' : 'Type a Terraform command…'} /><button type="submit" aria-label="Run simulated command">RUN ↵</button></form></div>
+  </div>
+  <div class="sim-bottom"><span>SIMULATION ONLY · NO COMMANDS ARE EXECUTED ON A SERVER</span><span>↑ / ↓ HISTORY · CTRL+L CLEAR</span></div>
+</div>
+<script>import '../scripts/terminal';</script>
