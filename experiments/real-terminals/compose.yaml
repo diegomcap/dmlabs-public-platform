@@ -5,8 +5,7 @@ x-sandbox: &sandbox
   user: "10001:10001"
   read_only: true
   cap_drop: [ALL]
-  security_opt:
-    - no-new-privileges:true
+  security_opt: ["no-new-privileges:true"]
   pids_limit: 96
   mem_limit: 384m
   cpus: 0.50
@@ -23,8 +22,7 @@ services:
     environment:
       HOME: /workspace
       LAB_MODE: linux
-    ports:
-      - "127.0.0.1:7681:7681"
+    expose: ["7681"]
   terraform:
     <<: *sandbox
     environment:
@@ -32,8 +30,30 @@ services:
       LAB_MODE: terraform
       TF_IN_AUTOMATION: "1"
       TF_INPUT: "0"
+    expose: ["7681"]
+  gateway:
+    build: ./gateway
+    init: true
+    read_only: true
+    user: "node"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 64
+    mem_limit: 128m
+    cpus: 0.25
+    restart: "no"
+    depends_on: [linux, terraform]
+    environment:
+      NODE_ENV: production
+      GATEWAY_MODE: local
+      GATEWAY_ORIGIN: http://127.0.0.1:8787
+      LOCAL_GATEWAY_PASSWORD: ${LOCAL_GATEWAY_PASSWORD:?Set a 24+ character password in .env}
+      SESSION_SECRET: ${SESSION_SECRET:?Set a 48+ character session secret in .env}
+      LINUX_HOST: linux
+      TERRAFORM_HOST: terraform
     ports:
-      - "127.0.0.1:7682:7681"
+      - "127.0.0.1:8787:8787"
+    networks: [sandbox]
 
 networks:
   sandbox:
