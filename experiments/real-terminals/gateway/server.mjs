@@ -2,6 +2,7 @@
 import http from 'node:http';
 import net from 'node:net';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { resolveSessionBroker } from './broker-client.mjs';
 
 const mode = process.env.GATEWAY_MODE || 'local';
 const origin = process.env.GATEWAY_ORIGIN || 'http://127.0.0.1:8787';
@@ -11,6 +12,9 @@ const ttlMs = 30 * 60_000;
 const wsTtlMs = 15 * 60_000;
 const localPassword = process.env.LOCAL_GATEWAY_PASSWORD || '';
 const secret = process.env.SESSION_SECRET || '';
+const sessionProvider = process.env.SESSION_PROVIDER || 'static';
+const brokerUrl = process.env.BROKER_URL || '';
+const brokerToken = process.env.BROKER_TOKEN || '';
 const accessTeam = process.env.ACCESS_TEAM_DOMAIN || '';
 const accessAud = process.env.ACCESS_AUD || '';
 const allowedEmails = new Set((process.env.ALLOWED_EMAILS || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean));
@@ -21,6 +25,8 @@ const backends = {
 const active = new Set();
 const attempts = new Map();
 let jwtVerify, jwks;
+if (!['static','broker'].includes(sessionProvider)) throw Error('Invalid SESSION_PROVIDER');
+if (sessionProvider === 'broker' && (brokerToken.length < 48 || secret.length < 48 || !brokerUrl)) throw Error('Broker configuration incomplete');
 
 if (parsedOrigin.pathname !== '/' || !['http:', 'https:'].includes(parsedOrigin.protocol)) throw Error('Invalid GATEWAY_ORIGIN');
 if (!['local', 'cloudflare'].includes(mode)) throw Error('Unknown GATEWAY_MODE');
@@ -65,6 +71,15 @@ async function authorize(req) {
     const email = typeof payload.email === 'string' ? payload.email.toLowerCase() : '';
     return allowedEmails.has(email) ? { user: email, exp: Number(payload.exp) * 1000 } : null;
   } catch { return null; }
+}
+async function selectBackend(user, targetMode) {
+  if (sessionProvider === 'static') return { ...backends[targetMode], expiresAt: user.exp, key: targetMode };
+  // Broker allocates a distinct sandbox based on a verified login cookie nonce, NOT request parameters.
+  // Cloudflare identity is a reference-only mode: subject is bound to the signed assertion lifetime.
+  const loginId = user.user === 'local' ? user.nonce : `${user.user}\0${user.exp}`;
+  if (typeof loginId !== 'string' || loginId.length < 16) throw Error('Invalid authenticated session');
+  const worker = await resolveSessionBroker({url:brokerUrl,token:brokerToken,secret,loginId,mode:targetMode});
+  return { ...worker, key:worker.id };
 }
 function send(res, status, body, contentType = 'text/plain; charset=utf-8', headers = {}) {
   res.writeHead(status, { 'content-type': contentType, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...headers });
@@ -149,7 +164,13 @@ const server = http.createServer(async (req, res) => {
   if (path === '/') return send(res, 200, html('<p>Choose a terminal:</p><p><a href="/term/linux/">Linux shell</a><a href="/term/terraform/">Terraform CLI</a></p><form action="/logout" method="post"><button type="submit">Sign out</button></form>'), 'text/html; charset=utf-8', { 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" });
   const targetMode = pathMode(req.url);
   if (!targetMode) return send(res, 404, 'Not found');
-  return proxyHttp(req, res, backends[targetMode]);
+  try {
+    const backend = await selectBackend(user, targetMode);
+    return proxyHttp(req, res, backend);
+  } catch (error) {
+    console.error('terminal unavailable:', error.message);
+    return send(res, 503, 'Terminal temporarily unavailable');
+  }
 });
 
 server.on('upgrade', async (req, socket, head) => {
@@ -159,13 +180,15 @@ server.on('upgrade', async (req, socket, head) => {
   if (!targetMode || !/^websocket$/i.test(req.headers.upgrade || '') || !req.headers['sec-websocket-key']) return failSocket(socket);
   const user = await authorize(req);
   if (!user) return failSocket(socket, 401, 'Unauthorized');
-  if (active.has(targetMode)) return failSocket(socket, 409, 'Conflict');
-  active.add(targetMode);
-  const backend = backends[targetMode];
+  let backend;
+  try { backend = await selectBackend(user, targetMode); }
+  catch (error) { console.error('websocket sandbox unavailable:',error.message); return failSocket(socket,503,'Unavailable'); }
+  if (active.has(backend.key)) return failSocket(socket, 409, 'Conflict');
+  active.add(backend.key);
   const upstream = net.connect({ host: backend.host, port: backend.port });
-  const ttl = setTimeout(() => { socket.destroy(); upstream.destroy(); }, Math.min(wsTtlMs, Math.max(1000, user.exp - Date.now())));
+  const ttl = setTimeout(() => { socket.destroy(); upstream.destroy(); }, Math.min(wsTtlMs, Math.max(1000, user.exp - Date.now()), Math.max(1000, backend.expiresAt-Date.now())));
   ttl.unref();
-  const cleanup = () => { clearTimeout(ttl); active.delete(targetMode); };
+  const cleanup = () => { clearTimeout(ttl); active.delete(backend.key); };
   socket.once('close', cleanup);
   upstream.once('close', () => { cleanup(); socket.destroy(); });
   socket.once('error', () => upstream.destroy());
