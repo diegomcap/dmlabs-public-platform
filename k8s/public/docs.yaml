@@ -32,7 +32,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: web
-        image: ghcr.io/diegomcap/dmlabs-docs:72ee7255c21e4bdf3f646c06c8c245f9a3728cdd
+        image: ghcr.io/diegomcap/dmlabs-docs@sha256:dbb693cadd788e04ed4aecf4506b3952d8b7f2fdd3857fdf0d94d2d2726de2c6
         imagePullPolicy: IfNotPresent
         ports:
         - name: http
