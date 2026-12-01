@@ -17,6 +17,7 @@ const pathname = Astro.url.pathname;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script is:inline defer src="https://analytics.dmlabs.stream/script.js" data-website-id="4c5e5ce1-7640-4dab-b11d-bfec6f322d6a" data-domains="lab.dmlabs.stream" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
     <title>{title}</title>
   </head>
   <body>
@@ -29,7 +30,7 @@ const pathname = Astro.url.pathname;
       <nav class="main-nav" aria-label="Main navigation">
         <a href="/#playgrounds" class={pathname.startsWith('/playground/') ? 'active' : ''}>Playgrounds</a>
         <a href="/#experiments">Projects</a>
-        <a href="https://docs.dmlabs.stream/" target="_blank" rel="noopener noreferrer">Documentation <span aria-hidden="true">↗</span></a>
+        <a href="https://docs.dmlabs.stream/" data-umami-event="documentation-open" target="_blank" rel="noopener noreferrer">Documentation <span aria-hidden="true">↗</span></a>
       </nav>
       <a class="header-link" href="/#playgrounds">EXPLORE <span aria-hidden="true">↗</span></a>
     </header>
@@ -37,7 +38,7 @@ const pathname = Astro.url.pathname;
     <footer class="footer">
       <div class="shell footer-main">
         <div><strong>DMLABS<span class="brand-period">.</span></strong><p>Breaking down complex systems into experiments you can learn from.</p></div>
-        <div class="footer-links"><a href="/#playgrounds">Playgrounds</a><a href="/#experiments">Engineering notes</a><a href="https://docs.dmlabs.stream/">Documentation ↗</a></div>
+        <div class="footer-links"><a href="/#playgrounds">Playgrounds</a><a href="/#experiments">Engineering notes</a><a href="https://docs.dmlabs.stream/" data-umami-event="documentation-open">Documentation ↗</a></div>
       </div>
       <div class="shell footer-bottom"><span>© {new Date().getFullYear()} DMLabs. Built to understand.</span><span>PUBLIC LABORATORY · SAFE BROWSER SIMULATIONS</span></div>
     </footer>

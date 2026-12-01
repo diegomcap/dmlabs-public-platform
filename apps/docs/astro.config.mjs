@@ -9,6 +9,18 @@ export default defineConfig({
       title: 'DMLabs Docs',
       description: 'Public engineering documentation for the DMLabs platform.',
       favicon: '/favicon.svg',
+      head: [{
+        tag: 'script',
+        attrs: {
+          defer: true,
+          src: 'https://analytics.dmlabs.stream/script.js',
+          'data-website-id': 'd92b8196-c6a4-4cac-9371-835115aa02ae',
+          'data-domains': 'docs.dmlabs.stream',
+          'data-exclude-search': 'true',
+          'data-exclude-hash': 'true',
+          'data-do-not-track': 'true',
+        },
+      }],
       customCss: ['./src/styles/custom.css'],
       sidebar: [
         { label: 'Introduction', slug: 'index' },
