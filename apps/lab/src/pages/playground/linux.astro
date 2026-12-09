@@ -1,12 +1,20 @@
 ---
 import Base from '../../layouts/Base.astro';
 import TerminalLab from '../../components/TerminalLab.astro';
+// Kept off for the public site. Enable ONLY after a production-grade isolated
+// gateway is deployed and /term/* is routed to it through trusted ingress.
+const realTerminalEnabled = import.meta.env.PUBLIC_REAL_TERMINALS_ENABLED === 'true';
 ---
 <Base title="Linux Terminal Playground | DMLabs" description="Practice Linux commands in a safe browser-based interactive terminal simulation.">
   <section class="lab-page shell">
     <a class="back-link" href="/#playgrounds">← ALL PLAYGROUNDS</a>
     <div class="lab-heading"><div><div class="eyebrow"><span class="section-square"></span> PLAYGROUND / 001 · LINUX</div><h1>Linux <em>Terminal.</em></h1><p>Navigate directories, inspect files, and discover everyday shell commands in an isolated browser simulation.</p></div><span class="lab-badge">NO SERVER ACCESS<br/>100% SIMULATED</span></div>
     <TerminalLab mode="linux" />
+    {realTerminalEnabled && <div class="callout" style="margin: 1.5rem 0; padding: 1rem; border: 1px solid currentColor;">
+      <p><strong>Real Linux CLI — authenticated environment</strong></p>
+      <p>Access requires a dedicated isolated backend and a trusted identity gateway. Do not enable on the public site before security review.</p>
+      <a class="button button-dark" href={`/term/linux/`}>OPEN REAL LINUX TERMINAL ↗</a>
+    </div>}
     <div class="lab-footnotes"><div><strong>01 / LEARN THE BASICS</strong><p>Try <code>pwd</code>, <code>ls</code>, <code>cd projects</code>, <code>cat README.md</code> and <code>whoami</code>.</p></div><div><strong>02 / SAFE BY DESIGN</strong><p>Commands are interpreted locally in your browser. No real files, processes, network connections or servers are touched.</p></div><div><strong>03 / KEEP EXPLORING</strong><p>Ready for infrastructure as code? <a href="/playground/terraform/">Try Terraform →</a></p></div></div>
   </section>
 </Base>

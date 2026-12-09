@@ -1,0 +1,62 @@
+name: dmlabs-local-real-terminals
+
+x-sandbox: &sandbox
+  build: .
+  user: "10001:10001"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 96
+  mem_limit: 384m
+  cpus: 0.50
+  init: true
+  restart: "no"
+  tmpfs:
+    - /workspace:rw,nosuid,nodev,size=128m,uid=10001,gid=10001,mode=0700
+    - /tmp:rw,nosuid,nodev,size=32m
+  networks: [sandbox]
+
+services:
+  linux:
+    <<: *sandbox
+    environment:
+      HOME: /workspace
+      LAB_MODE: linux
+    expose: ["7681"]
+  terraform:
+    <<: *sandbox
+    environment:
+      HOME: /workspace
+      LAB_MODE: terraform
+      TF_IN_AUTOMATION: "1"
+      TF_INPUT: "0"
+    expose: ["7681"]
+  gateway:
+    build: ./gateway
+    init: true
+    read_only: true
+    user: "node"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 64
+    mem_limit: 128m
+    cpus: 0.25
+    restart: "no"
+    depends_on: [linux, terraform]
+    environment:
+      NODE_ENV: production
+      GATEWAY_MODE: local
+      GATEWAY_ORIGIN: http://127.0.0.1:8787
+      LOCAL_GATEWAY_PASSWORD: ${LOCAL_GATEWAY_PASSWORD:?Set a 24+ character password in .env}
+      SESSION_SECRET: ${SESSION_SECRET:?Set a 48+ character session secret in .env}
+      LINUX_HOST: linux
+      TERRAFORM_HOST: terraform
+    ports:
+      - "127.0.0.1:8787:8787"
+    networks: [sandbox, ingress]
+
+networks:
+  sandbox:
+    internal: true
+  ingress:
+    driver: bridge

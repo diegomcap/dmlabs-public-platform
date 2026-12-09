@@ -1,0 +1,80 @@
+name: Validate local real terminal PoC
+on:
+  pull_request:
+    paths:
+      - 'experiments/real-terminals/**'
+      - 'apps/lab/src/pages/playground/**'
+      - '.github/workflows/check-real-terminals-poc.yml'
+permissions:
+  contents: read
+jobs:
+  gateway-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: experiments/real-terminals/gateway
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test gateway, broker, and Cloudflare Access fail-closed policies
+        run: node --test *.test.mjs ../broker/*.test.mjs
+      - name: Validate dedicated worker shell scripts (syntax only)
+        working-directory: experiments/real-terminals
+        run: bash -n worker/audit-worker.sh worker/check-runtime.sh
+  build:
+    runs-on: ubuntu-latest
+    env:
+      LOCAL_GATEWAY_PASSWORD: not-a-secret-used-only-in-github-ci
+      SESSION_SECRET: not-a-secret-test-string-used-only-in-ci-1234567890-123456789
+      BROKER_TOKEN: local-ci-broker-token-only-not-for-production-12345678901234567890
+      BROKER_LOCAL_DEV: '1'
+      SANDBOX_RUNTIME: runc
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate compose definition
+        run: docker compose -f experiments/real-terminals/compose.yaml config >/dev/null
+      - name: Build sandbox image (no push)
+        run: docker build -t dmlabs-real-terminals:poc experiments/real-terminals
+      - name: Build local auth gateway (no push)
+        run: docker build -t dmlabs-real-terminal-gateway:poc experiments/real-terminals/gateway
+      - name: Validate isolated-session compose (not deployed)
+        run: docker compose -f experiments/real-terminals/compose.sessions.yaml config >/dev/null
+      - name: Build isolated session broker image (no push)
+        run: docker build -t dmlabs-terminal-broker:poc experiments/real-terminals/broker
+
+  isolated-session-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+      LOCAL_GATEWAY_PASSWORD: dmlabs-ci-e2e-test-only-password-012345
+      SESSION_SECRET: dmlabs-ci-e2e-test-only-cookie-key-01234567890123456789
+      BROKER_TOKEN: dmlabs-ci-e2e-test-only-broker-token-01234567890123456789
+      SANDBOX_RUNTIME: runc
+      BROKER_LOCAL_DEV: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build isolated test images
+        run: docker compose -f experiments/real-terminals/compose.sessions.yaml build sandbox-image broker gateway
+      - name: Start loopback-only gateway and broker
+        run: docker compose -f experiments/real-terminals/compose.sessions.yaml up -d broker gateway
+      - name: Show service health and investigate startup if needed
+        run: |
+          docker compose -f experiments/real-terminals/compose.sessions.yaml ps
+          curl --fail --silent --show-error --retry 12 --retry-delay 2 --retry-all-errors --retry-connrefused http://127.0.0.1:8787/healthz || { docker compose -f experiments/real-terminals/compose.sessions.yaml ps -a; docker compose -f experiments/real-terminals/compose.sessions.yaml logs --no-color --tail=150 gateway broker; exit 1; }
+      - name: Test authenticated HTTP, WebSocket and isolated sandbox allocation
+        run: node experiments/real-terminals/integration/smoke.mjs
+      - name: Tear down broker and ephemeral sessions
+        if: always()
+        run: |
+          docker compose -f experiments/real-terminals/compose.sessions.yaml down --remove-orphans || true
+          echo 'Remaining managed sandbox resources (should be empty):'
+          docker ps -a --filter label=dmlabs.terminal.managed=true
+          docker network ls --filter label=dmlabs.terminal.managed=true
+          test -z "$(docker ps -aq --filter label=dmlabs.terminal.managed=true)"
+          test -z "$(docker network ls -q --filter label=dmlabs.terminal.managed=true)"
