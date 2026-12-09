@@ -40,11 +40,11 @@ spec:
           protocol: TCP
         resources:
           requests:
-            cpu: 10m
-            memory: 32Mi
+            cpu: 2m
+            memory: 16Mi
           limits:
             cpu: 250m
-            memory: 128Mi
+            memory: 64Mi
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
@@ -77,6 +77,17 @@ spec:
       - key: node-role.kubernetes.io/control-plane
         operator: Exists
         effect: NoSchedule
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values:
+                - dmlabs-cp03
+                - dmlabs-worker01
       topologySpreadConstraints:
       - maxSkew: 1
         topologyKey: kubernetes.io/hostname
